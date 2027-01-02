@@ -18,6 +18,7 @@ export function transcriberEnv(env: Record<string, string | undefined>): NodeJS.
 }
 
 type Reply = { id?: number; error?: string } & Partial<LiveText>;
+const isCount = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;
 interface Clip { dir: string; pcm: Uint8Array; language?: string; live?: LivePiece }
 interface Worker {
 	proc: ChildProcess;
@@ -85,7 +86,7 @@ export function createLocalTranscriber(options: LocalTranscriberOptions = {}) {
 			current.pending = undefined;
 			if (typeof message.error === "string") waiter.reject(new Error(message.error.slice(0, 300)));
 			else if (typeof message.text === "string" && !waiter.live) waiter.resolve({ text: message.text, settled: message.text.length, until: 0 });
-			else if (typeof message.text === "string" && typeof message.settled === "number" && typeof message.until === "number") waiter.resolve({ text: message.text, settled: message.settled, until: message.until });
+			else if (typeof message.text === "string" && isCount(message.settled) && isCount(message.until)) waiter.resolve({ text: message.text, settled: message.settled, until: message.until });
 			else waiter.reject(new Error("Invalid on-device transcription response"));
 		});
 		proc.on("error", () => terminate(current, new Error(LOCAL_STT_CRASHED)));

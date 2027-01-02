@@ -138,7 +138,8 @@ test("removing a model never loses a clip that another model is transcribing", a
 
 test("a live reply must say how much of its text is final", async () => {
 	const live = { id: "a-1", offset: 0, last: false };
-	for (const [reply, valid] of [[{ settled: 2, until: 9 }, true], [{}, false], [{ settled: null, until: 9 }, false], [{ settled: 2 }, false]] as const) {
+	for (const [reply, valid] of [[{ settled: 2, until: 9 }, true], [{}, false], [{ settled: null, until: 9 }, false], [{ settled: 2 }, false],
+		[{ settled: NaN, until: 9 }, false], [{ settled: -1, until: 9 }, false], [{ settled: 2, until: 0.5 }, false]] as const) {
 		const { child, transcriber, clip } = fixture();
 		const pending = transcriber.live("m", clip, signal(), "fa", live);
 		await delay(0);

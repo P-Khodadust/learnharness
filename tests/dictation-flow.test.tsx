@@ -288,6 +288,17 @@ test("Stop before any sound asks the engine for nothing", async () => {
 	assert.deepEqual([f.state.uploads.length, f.state.appends.length, f.dictation.phase], [0, 0, "idle"]);
 });
 
+test("Escape while the last live piece is still out sends nothing more", async () => {
+	const f = await fixture(); f.state.record.dictation = { engine: "tinyasr", language: "fa" };
+	await f.mount();
+	await act(async () => { f.dictation.toggle(); });
+	await speak();
+	await act(async () => { f.dictation.stop(); });
+	await act(async () => { f.dictation.cancel(); });
+	await act(async () => { f.state.batch.resolve(Response.json({}, { status: 499 })); await new Promise(resolve => setTimeout(resolve, 0)); });
+	assert.deepEqual([f.state.uploads.length, f.state.uploads[0]!.init.signal?.aborted, f.dictation.phase, f.dictation.error], [1, true, "idle", null]);
+});
+
 test("side chats and plugin questions receive only the finished text, in one request", async () => {
 	for (const destination of ["side", "plugin"] as const) {
 		const f = await fixture(); f.state.record.dictation = { engine: "tinyasr", language: "fa" };

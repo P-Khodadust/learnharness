@@ -663,6 +663,16 @@ test("undo cannot bring back cancelled speech, and keeps what was typed before a
 	assert.equal(f.value, "first");
 });
 
+test("a recording that fails before a finished sentence leaves no undo step", async () => {
+	const f = await fixture("first");
+	await f.nativeText("first!");
+	const live = f.live();
+	await act(async () => { live.write("a guess", 0); live.settle(); });
+	assert.equal(f.value, "first!");
+	await f.undo();
+	assert.equal(f.value, "first");
+});
+
 test("undoing live text while the recording goes on leaves later words undoable too", async () => {
 	const f = await fixture("first");
 	const live = f.live();

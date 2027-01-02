@@ -248,6 +248,9 @@ test("a live piece returns the text so far; only TinyASR takes one, and only its
 	assert.equal((await post(JSON.stringify({ ...piece, last: true }), { body: empty })).status, 200);
 	for (const bad of ["{", "null", "{}", JSON.stringify({ ...piece, id: "a b" }), JSON.stringify({ ...piece, offset: -1 }), JSON.stringify({ ...piece, last: 1 }),
 		JSON.stringify({ ...piece, offset: DICTATION_MAX_PCM_BYTES / 2 + 1 }), JSON.stringify({ ...piece, pad: "x".repeat(20_000) })]) assert.equal((await post(bad)).status, 400, bad);
+	const end = DICTATION_MAX_PCM_BYTES / 2;
+	assert.equal((await post(JSON.stringify({ ...piece, offset: end - 2 }), { body: new Uint8Array(4) })).status, 200);
+	assert.equal((await post(JSON.stringify({ ...piece, offset: end - 1 }), { body: new Uint8Array(4) })).status, 413, "past ten minutes in all");
 	writeSettings({ version: 1, dictation: { ...defaults, engine: "openai" } });
 	assert.equal((await post(JSON.stringify(piece), { settings: { ...defaults, engine: "openai" } as never, engine: "openai" })).status, 400);
 });

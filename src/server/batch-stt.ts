@@ -173,6 +173,7 @@ export async function batchTranscriptionPost(request: Request, engine: string,
 	}
 	const announced = request.headers.get("content-length");
 	if ((!pcm.byteLength && !live?.last) || pcm.byteLength % 2 !== 0 || (announced !== null && Number(announced) !== pcm.byteLength)) return failure("Invalid PCM audio.");
+	if (live && live.offset + pcm.byteLength / 2 > DICTATION_MAX_PCM_BYTES / 2) return failure("Recording exceeds the ten-minute limit.", 413);
 	// Upload yields. Reconfirm the snapshot immediately before choosing
 	// routing/credentials; never process a clip under newly saved settings.
 	if (!stillCurrent(config)) return stale();

@@ -195,6 +195,7 @@ function batchSession(config: DictationRunConfig, events: SessionEvents): Dictat
 			void (async () => {
 				try {
 					const heard = live && await live.finish();
+					if (controller.signal.aborted) return;
 					const rest = pcm.subarray((heard?.from ?? 0) * 2);
 					if (heard && (heard.from === undefined || !rest.length)) { done.resolve(heard.text); return; }
 					const response = await fetch(`/api/stt/transcribe/${config.engine}`, {

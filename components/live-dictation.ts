@@ -105,7 +105,7 @@ export function liveDraft(append: (text: Dictated) => void): LiveDraft {
 				settled = final;
 			});
 		},
-		settle() { live.write(shown.slice(0, settled), settled); },
+		settle() { if (settled) live.write(shown.slice(0, settled), settled); else live.cancel(); },
 		cancel() {
 			if (!shown) return;
 			live.cancelled = true;
